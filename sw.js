@@ -1,6 +1,6 @@
 // sw.js — keeps a copy of the app on the phone so it opens with no signal.
 // Bump VERSION whenever you change any file, so the phone picks up the update.
-const VERSION = "gymtimer-v1";
+const VERSION = "gymtimer-v2";
 const FILES = ["./", "index.html", "style.css", "workout.js", "app.js", "manifest.webmanifest", "icon-180.png", "icon-512.png"];
 
 self.addEventListener("install", (e) => {

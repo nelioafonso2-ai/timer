@@ -159,6 +159,25 @@ function unlockAudio() {
   if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
   if (audio.state === "suspended") audio.resume();
   if ("speechSynthesis" in window) speechSynthesis.speak(new SpeechSynthesisUtterance(""));
+  startKeepAlive();
+}
+
+// iPhone puts the audio output to sleep when nothing plays, then clips the
+// first syllable of the next spoken word while it wakes up. A tone far too
+// quiet to hear keeps the output awake for the whole workout.
+let keepAlive = null;
+function startKeepAlive() {
+  if (!audio || keepAlive) return;
+  const osc = audio.createOscillator();
+  const gain = audio.createGain();
+  gain.gain.value = 0.0001;
+  osc.frequency.value = 40;
+  osc.connect(gain).connect(audio.destination);
+  osc.start();
+  keepAlive = osc;
+}
+function stopKeepAlive() {
+  if (keepAlive) { try { keepAlive.stop(); } catch {} keepAlive = null; }
 }
 
 function beep(freq = 880, ms = 120, volume = 0.5) {
@@ -175,12 +194,18 @@ function beep(freq = 880, ms = 120, volume = 0.5) {
   osc.stop(t0 + ms / 1000 + 0.02);
 }
 
-function say(text) {
+// delayMs lets a phase-change beep finish before the voice starts.
+let sayTimer = null;
+function say(text, delayMs = 0) {
   if (!("speechSynthesis" in window) || !text) return;
-  speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text);
-  u.rate = 1.05;
-  speechSynthesis.speak(u);
+  clearTimeout(sayTimer);
+  sayTimer = setTimeout(() => {
+    // cancelling when nothing is playing can clip the next word on iPhone
+    if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.rate = 1.0;
+    speechSynthesis.speak(u);
+  }, delayMs);
 }
 
 // White flash on phase change. The layer is fully removed (display: none)
@@ -244,7 +269,7 @@ function onStepStart() {
   beep(1320, 350, 0.6);
   const isLastRound = step.phase === "work" && step.round === run.timer.rounds && run.timer.rounds > 1;
   const isFinalWork = isLastRound && step.cycle === run.timer.cycles;
-  say(isFinalWork ? "Last one" : isLastRound ? "Last round" : PHASE_SPEECH[step.phase]);
+  say(isFinalWork ? "Last one" : isLastRound ? "Last round" : PHASE_SPEECH[step.phase], 400);
 }
 
 function tick() {
@@ -334,10 +359,12 @@ function finishWorkout(completed) {
     $("#run-time").textContent = fmt(seconds);
     $("#run-next").textContent = "Great work";
     beep(1320, 200); setTimeout(() => beep(1760, 400), 220);
-    say("Workout complete. Great work.");
-    setTimeout(() => { if (!run.active) show("home"); }, 4000);
+    say("Workout complete. Great work.", 700);
+    setTimeout(() => { if (!run.active) { stopKeepAlive(); show("home"); } }, 4500);
   } else {
+    clearTimeout(sayTimer);
     speechSynthesis?.cancel();
+    stopKeepAlive();
     show("home");
   }
 }
