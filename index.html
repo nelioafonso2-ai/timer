@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <title>Gym Timer</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#111318">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Gym Timer">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- HOME: list of saved timers -->
+  <section id="home" class="screen active">
+    <header class="bar">
+      <h1>Gym Timer</h1>
+      <div class="bar-actions">
+        <button class="icon-btn" id="btn-history" aria-label="History">History</button>
+        <button class="icon-btn" id="btn-stopwatch" aria-label="Stopwatch">Stopwatch</button>
+      </div>
+    </header>
+    <ul id="timer-list" class="timer-list"></ul>
+    <button class="fab" id="btn-new" aria-label="New timer">＋ New timer</button>
+  </section>
+
+  <!-- EDITOR: create / edit a timer -->
+  <section id="editor" class="screen">
+    <header class="bar">
+      <button class="icon-btn" id="btn-editor-cancel">Cancel</button>
+      <h2 id="editor-title">New timer</h2>
+      <button class="icon-btn strong" id="btn-editor-save">Save</button>
+    </header>
+    <div class="form">
+      <label class="field-name">
+        <span>Name</span>
+        <input id="f-name" type="text" maxlength="40" placeholder="My workout" autocomplete="off">
+      </label>
+      <div class="group" id="editor-fields"></div>
+      <p class="summary" id="editor-summary"></p>
+      <button class="danger" id="btn-editor-delete">Delete timer</button>
+    </div>
+  </section>
+
+  <!-- RUN: the full-screen timer -->
+  <section id="run" class="screen run" data-phase="prepare">
+    <div class="run-top">
+      <button class="icon-btn light" id="btn-run-close" aria-label="Stop">✕</button>
+      <span id="run-name"></span>
+      <span id="run-total" class="mono"></span>
+    </div>
+    <div class="run-main">
+      <div id="run-phase" class="run-phase">PREPARE</div>
+      <div id="run-time" class="run-time mono">0:10</div>
+      <div id="run-next" class="run-next"></div>
+    </div>
+    <div class="run-bottom">
+      <div class="counter"><small>ROUND</small><b id="run-round" class="mono">1/1</b></div>
+      <div class="run-controls">
+        <button class="ctrl" id="btn-run-back" aria-label="Previous">⏮</button>
+        <button class="ctrl big" id="btn-run-pause" aria-label="Pause">❚❚</button>
+        <button class="ctrl" id="btn-run-skip" aria-label="Next">⏭</button>
+      </div>
+      <div class="counter"><small>CYCLE</small><b id="run-cycle" class="mono">1/1</b></div>
+    </div>
+    <div id="flash" class="flash"></div>
+  </section>
+
+  <!-- STOPWATCH -->
+  <section id="stopwatch" class="screen">
+    <header class="bar">
+      <button class="icon-btn" id="btn-sw-close">‹ Back</button>
+      <h2>Stopwatch</h2>
+      <span></span>
+    </header>
+    <div class="sw-time mono" id="sw-time">0:00.0</div>
+    <div class="sw-controls">
+      <button class="pill" id="btn-sw-lap">Lap</button>
+      <button class="pill strong" id="btn-sw-start">Start</button>
+    </div>
+    <ol class="laps" id="sw-laps"></ol>
+  </section>
+
+  <!-- HISTORY -->
+  <section id="history" class="screen">
+    <header class="bar">
+      <button class="icon-btn" id="btn-history-close">‹ Back</button>
+      <h2>History</h2>
+      <button class="icon-btn" id="btn-history-clear">Clear</button>
+    </header>
+    <ul class="history-list" id="history-list"></ul>
+  </section>
+
+  <script src="workout.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
